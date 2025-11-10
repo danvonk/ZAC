@@ -114,6 +114,7 @@ class ZAC(Scheduler_mixin, Placer_mixin, Router_mixin, Verifier_mixin, Animator)
         # assume that the qubit indices used are consecutively 0, 1, ...
         self.g_q = []
         self.dict_g_1q_parent = {-1: []}
+        self.dict_measurement_parent = {-1: []}
         print("[INFO] ZAC: Parse Circuit")
         file_type = benchmark.split('.')[-1]
         if file_type == "qasm" or file_type == 'qpy':
@@ -129,10 +130,11 @@ class ZAC(Scheduler_mixin, Placer_mixin, Router_mixin, Verifier_mixin, Animator)
                 self.common_1q = 19
             cz_circuit = circuit
             if self.resyn:
-                cz_circuit = transpile(circuit, basis_gates=["cz", "id", "u2", "u1", "u3"],
+                print("[NEW INFO] Resynthesizing circuit to CZ+U3 basis")
+                cz_circuit = transpile(circuit, basis_gates=["cz", "id", "u2", "u1", "u3", "measure"],
                                         optimization_level=3,
                                         seed_transpiler=0)
-            # print(cz_circuit)
+            print(cz_circuit)
             self.n_q = cz_circuit.num_qubits
             list_qubit_last_2q_gate = [-1 for i in range(0, self.n_q)]
             register_idx = dict()
@@ -169,6 +171,17 @@ class ZAC(Scheduler_mixin, Placer_mixin, Router_mixin, Verifier_mixin, Animator)
                         self.dict_g_1q_parent[list_qubit_last_2q_gate[q0]] = []    
                     self.dict_g_1q_parent[list_qubit_last_2q_gate[q0]].append((ins.operation.name, q0))
                     n_single_qubit_gate += 1
+                elif ins.operation.name == "measure":
+                    print("Measurement Found")
+                    offset = 0
+                    if ins.qubits[0]._register != None:
+                        offset = register_idx[ins.qubits[0]._register]
+                    q0 = offset + ins.qubits[0]._index
+                    if list_qubit_last_2q_gate[q0] not in self.dict_measurement_parent:
+                        self.dict_measurement_parent[list_qubit_last_2q_gate[q0]] = []
+                    self.dict_measurement_parent[list_qubit_last_2q_gate[q0]].append((ins.operation.name, q0))
+
+                    pass
             # print(self.g_q)
         elif  file_type == "txt":
             # graph instance 

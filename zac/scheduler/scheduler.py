@@ -36,15 +36,22 @@ class Scheduler_mixin:
 
         self.gate_scheduling = []
         self.gate_1q_scheduling = []
+        self.measurement_scheduling = []
+
+        print("GATE SCHEDULING IDX: ", self.gate_scheduling_idx)
 
         for gates in self.gate_scheduling_idx:
             tmp = [self.g_q[i] for i in gates]
             self.gate_scheduling.append(tmp)
             self.gate_1q_scheduling.append([])
+            self.measurement_scheduling.append([])
             for gate_idx in gates:
                 if gate_idx in self.dict_g_1q_parent:
                     for gate_1q in self.dict_g_1q_parent[gate_idx]:
                         self.gate_1q_scheduling[-1].append(gate_1q)
+                if gate_idx in self.dict_measurement_parent:
+                    for meas in self.dict_measurement_parent[gate_idx]:
+                        self.measurement_scheduling[-1].append(meas)
         
         self.runtime_analysis["scheduling"] = time.time()- t_s
         
@@ -55,6 +62,8 @@ class Scheduler_mixin:
         gate_scheduling = []
         list_qubit_time = [0 for i in range(self.n_q)]
         for i, gate in enumerate(self.g_q):
+            print("GATE: ", gate)
+            print("INDEX: ", i)
             tq0 = list_qubit_time[gate[0]]
             tq1 = list_qubit_time[gate[1]]
             tg = max(tq0, tq1)
@@ -65,6 +74,8 @@ class Scheduler_mixin:
             tg += 1
             list_qubit_time[gate[0]] = tg
             list_qubit_time[gate[1]] = tg
+        
+        print("ASAP SCHEDULING: ", gate_scheduling)
         return gate_scheduling
     
     def graph_coloring(self):

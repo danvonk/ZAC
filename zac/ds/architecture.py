@@ -61,12 +61,14 @@ class Architecture:
         self.name = None
         self.operation_duration = dict()
         self.storage_zone = []
+        self.readout_zone = []
         self.entanglement_zone = []
         self.dict_SLM = dict()
         self.dict_AOD = dict()
         self.time_atom_transfer = 15 # us
         self.time_rydberg = 0.36 # us
         self.time_1qGate = 0.625 # us
+        self.time_measurement = 20 # us #TODO: CHECK VALUE
         # parse architecture name
         if "name" in architecture_spec:
             self.name = architecture_spec["name"]
@@ -81,6 +83,9 @@ class Architecture:
             if "1qGate" in architecture_spec["operation_duration"]:
                 self.operation_duration["1qGate"] = architecture_spec["operation_duration"]["1qGate"]
                 self.time_1qGate = architecture_spec["operation_duration"]["1qGate"]
+            if "measurement" in architecture_spec["operation_duration"]:
+                self.operation_duration["measurement"] = architecture_spec["operation_duration"]["measurement"]
+                self.time_measurement = architecture_spec["operation_duration"]["measurement"]
 
         # parse architecture zone information
         self.arch_range = architecture_spec["arch_range"]
@@ -106,6 +111,13 @@ class Architecture:
         else:
             raise ValueError(f'entanglement zone configuration is missed in architecture spec')
         
+        if "readout_zones" in architecture_spec:
+            for zone in architecture_spec["readout_zones"]:
+                for slm_spec in zone["slms"]:
+                    slm = SLM(slm_spec)
+                    self.dict_SLM[slm.idx] = slm
+                    self.readout_zone.append(slm.idx)
+
         # parse AOD information
         if "aods" in architecture_spec:
             for aod_spec in architecture_spec["aods"]:

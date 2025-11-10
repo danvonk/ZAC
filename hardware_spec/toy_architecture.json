@@ -32,6 +32,17 @@
         "offset": [-22, 42],
         "dimension": [60, 72]
     }],
+    "readout_zones": [{
+        "zone_id": 0,
+        "slms":[{
+            "id": 0,
+            "site_seperation": [3, 3],
+            "r": 10,
+            "c": 10,
+            "location": [0, 0]}],
+        "offset": [0, 0],
+        "dimension": [30, 30]
+    }],
     "aods": [{
         "id": 0,
         "site_seperation": 2,

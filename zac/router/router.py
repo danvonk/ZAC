@@ -479,6 +479,21 @@ class Router_mixin:
                 "dependency": dependency
             }
         )
+    
+    def write_measurement_instruction(self, inst_idx: int, result_meas: list, dependency: dict, gate_mapping: list):
+        locs = []
+        for meas in result_meas:
+            locs.append((meas["q"], gate_mapping[meas["q"]][0], gate_mapping[meas["q"]][1], gate_mapping[meas["q"]][2]))
+
+        self.result_json['instructions'].append(
+            {
+                "type": "measurement",
+                "id": inst_idx,
+                "locs": locs,
+                "measurements": result_meas,
+                "dependency": dependency
+            }
+        )
 
     def construct_reverse_layer(self, id_layer_start: int, initial_mapping: list, final_mapping: list):
         """
